@@ -1,0 +1,14 @@
+memex-shell
+Copyright (c) 2026 BlueberryPie
+
+This product includes third-party open source components.
+Each component is licensed under its own license; see THIRD_PARTY_LICENSES.md
+for the dependency list and declared licenses, and the respective packages for
+the full license texts.
+
+Built with Tauri (https://tauri.app) and Rust crates; frontend uses plain
+HTML/CSS/JavaScript without copying third-party application source code.
+
+BlueberryPie and memex names/logos are trademarks or brand assets of their
+respective owner. This repository is an independent project and is not
+affiliated with or endorsed by any third party.

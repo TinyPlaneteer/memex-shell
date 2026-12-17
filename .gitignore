@@ -1,0 +1,19 @@
+# 构建产物与依赖
+node_modules/
+src-tauri/target/
+target/
+dist/
+*.pdb
+*.log
+
+# 历史备份与本地运行数据
+backups/
+.env
+.env.*
+*.local
+
+# 操作系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

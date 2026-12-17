@@ -1,0 +1,105 @@
+/* ==============================================================================
+ * 模块名称: memex 壳启动器样式
+ * 版本: v1.0.3-20261217023000
+ * 更新时间: 2026-12-17 02:30:00 UTC+8
+ * 总区块数: 8
+ * File Name: styles.css
+ * File Path: /本地界面与云端授权部署权威设计/memex-shell/src/styles.css
+ * 项目: memex
+ * 基于: 27-1 壳启动器预览 v1.0.1
+ * ============================================================================== */
+
+/* === 1. 变量定义 === */
+:root{--bg:#0f1112;--panel:#17191b;--panel2:#1d2023;--line:#2a2e31;--text:#e6e8ea;--muted:#8b9196;--accent:#3b82f6;--green:#12a150;--red:#e5484d;--amber:#d99a00;}
+
+/* === 2. 基础重置 === */
+*{box-sizing:border-box;}
+body{margin:0;font:13px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);}
+
+/* === 3. 启动校验遮罩 === */
+.boot{position:fixed;inset:0;background:#0b0d0e;display:flex;align-items:center;justify-content:center;z-index:50;}
+.boot.hide{display:none;}
+.boot-box{width:520px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:18px;}
+.boot-title{font-size:15px;font-weight:600;margin-bottom:12px;}
+.boot-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.boot-item{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);}
+.boot-item .detail{color:var(--muted);}
+.boot-actions{display:flex;justify-content:flex-end;gap:8px;}
+
+/* === 4. 整体布局 === */
+.app{display:flex;height:100vh;}
+.nav{width:96px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px;flex:none;}
+.nav .it{width:84px;padding:8px 4px;border-radius:8px;text-align:center;font-size:11px;color:var(--muted);cursor:pointer;}
+.nav .it:hover{background:var(--panel2);color:var(--text);}
+.nav .it.on{background:#22303f;color:#cfe4ff;}
+.nav .ic{display:block;font-size:16px;margin-bottom:2px;}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+
+/* === 5. 顶栏 === */
+.top{height:48px;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:var(--panel);flex:none;}
+.top .st{font-size:13px;color:var(--muted);}
+.top .st b{color:var(--text);}
+.pill{font-size:11px;border-radius:6px;padding:2px 8px;border:1px solid var(--line);color:var(--muted);}
+.pill.run{color:#7ee2a8;border-color:#2f6b4a;}
+.pill.stop{color:#f0b26b;border-color:#6b4a2f;}
+.pill.no{color:#9aa3ab;}
+.sp{margin-left:auto;display:flex;gap:8px;}
+
+/* === 6. 按钮 === */
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:6px 12px;font-size:12.5px;cursor:pointer;}
+.btn:hover{border-color:var(--accent);}
+.btn[disabled]{opacity:.4;cursor:not-allowed;}
+.btn.pri{background:#14315c;border-color:#2f5fa8;color:#cfe4ff;}
+
+/* === 7. 日志与侧栏 === */
+.body{flex:1;display:flex;min-height:0;}
+.log{flex:1;overflow:auto;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.65;color:#cfd6dc;white-space:pre-wrap;background:#0c0e0f;}
+.log .dim{color:#7d858c;}
+.side{width:420px;border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:12px;flex:none;display:none;}
+.side.on{display:block;}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:var(--panel2);}
+.card .t{font-weight:600;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);padding:2px 0;}
+.kv b{color:var(--text);font-weight:600;}
+
+/* === 8. 状态、进度、底部与提示 === */
+.ok{color:#7ee2a8;} .bad{color:#ff8b8b;}
+.bar{height:8px;border-radius:6px;background:#22262a;overflow:hidden;margin:6px 0;}
+.bar > i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
+.row-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;}
+.sw-wrap{display:flex;align-items:center;gap:8px;}
+.sw{width:34px;height:18px;border-radius:10px;background:#333;position:relative;cursor:pointer;flex:none;}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.15s;}
+.sw.on{background:var(--accent);} .sw.on::after{left:18px;}
+.foot{height:26px;border-top:1px solid var(--line);background:var(--panel);display:flex;align-items:center;padding:0 12px;font-size:11.5px;color:var(--muted);flex:none;}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;opacity:0;transition:.2s;pointer-events:none;}
+.toast.on{opacity:1;}
+
+/* ==============================================================================
+ * 模块名称: memex 壳启动器样式
+ * 版本: v1.0.2-20261217011500
+ * 更新时间: 2026-12-17 01:15:00 UTC+8
+ * 总区块数: 8
+ * File Name: styles.css
+ * File Path: /本地界面与云端授权部署权威设计/memex-shell/src/styles.css
+ * 项目: memex
+ * 基于: 27-1 壳启动器预览 v1.0.1
+ * ------------------------------------------------------------------------------
+ * 变更日志:
+ * v1.0.0-20261215135923 (2026-12-15 13:59:23)
+ * - 初始版本：从 27-1 预览样式移植并补充启动校验遮罩样式
+ * ============================================================================== */
+
+/* 手机接续面板（C6） */
+#mobileCard{max-width:100%;overflow-wrap:anywhere;word-break:break-word;}
+#mobQrBox{display:flex;justify-content:center;align-items:center;max-width:100%;overflow:hidden;margin:8px auto 0;}
+#mobQrBox svg{width:220px !important;height:220px !important;max-width:100%;display:block;}
+#mobileCard .kv{flex-wrap:wrap;min-width:0;}
+#mobileCard .kv b{min-width:0;max-width:100%;text-align:right;overflow-wrap:anywhere;word-break:break-all;white-space:normal;}
+#mobileCard input{max-width:100%;}
+#mobileCard pre{background:#16191c;border:1px solid #2a2e31;border-radius:8px;padding:8px;max-width:100%;max-height:160px;overflow:auto;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;}
+.side{max-width:420px;overflow-y:auto;overflow-x:hidden;}
+.card{max-width:100%;min-width:0;}
+.kv{min-width:0;}
+.kv b{min-width:0;overflow-wrap:anywhere;word-break:break-word;text-align:right;}
+

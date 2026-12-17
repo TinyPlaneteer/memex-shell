@@ -1,0 +1,65 @@
+# ==============================================================================
+# 模块名称: memex 壳工程骨架（Tauri）Rust 依赖配置
+# 版本: v1.0.5-20261217104528
+# 更新时间: 2026-12-17 10:45:28 UTC+8
+# 总依赖数: 16
+# File Name: Cargo.toml
+# File Path: /memex-shell/src-tauri/Cargo.toml
+# 项目: memex
+# 基于: Tauri 2 + Rust 2021
+# ==============================================================================
+
+[package]
+name = "memex-shell"
+version = "1.0.0"
+description = "memex 壳启动器工程骨架"
+authors = ["memex"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "rustls-tls"] }
+sha2 = "0.10"
+keyring = "2"
+memex-mobile-core = { path = "../memex-mobile-core" }
+base64 = "0.22"
+ed25519-dalek = { version = "2", features = ["rand_core"] }
+qrcode = { version = "0.14", features = ["svg"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = "0.13"
+tungstenite = { version = "0.24", default-features = false, features = ["rustls-tls-webpki-roots", "handshake"] }
+url = "2"
+
+# ==============================================================================
+# 模块名称: memex 壳工程骨架（Tauri）Rust 依赖配置
+# 版本: v1.0.3-20261216130812
+# 更新时间: 2026-12-16 13:08:12 UTC+8
+# 总依赖数: 10
+# File Name: Cargo.toml
+# File Path: /本地界面与云端授权部署权威设计/memex-shell/src-tauri/Cargo.toml
+# 项目: memex
+# 基于: Tauri 2 + Rust 2021
+# ------------------------------------------------------------------------------
+# 变更日志:
+# v1.0.5-20261217104528 (2026-12-17 10:45:28)
+# - 公开仓库化：新增 license = "MIT"；memex-mobile-core 路径由 ../../memex-mobile-core 改为 ../memex-mobile-core；File Path 改为公开仓库 /memex-shell/src-tauri/Cargo.toml
+#
+# v1.0.3-20261216130812 (2026-12-16 13:08:12)
+# - 新增 memex-mobile-core（相对路径 ../../memex-mobile-core）与 base64，用于 Android 远程接续移动网关
+#
+# v1.0.2-20261216044850 (2026-12-16 04:48:50)
+# - 新增：keyring = "2"（OS 系统凭据库，保存 refresh）
+#
+# v1.0.1-20261216002408 (2026-12-16 00:24:08)
+# - 新增：reqwest（blocking + rustls-tls，用于断点续传 HTTPS 下载）、sha2（整文件 sha256）
+#
+# v1.0.0-20261215135926 (2026-12-15 13:59:26)
+# - 初始版本：Tauri 2 壳工程骨架依赖配置
+# ==============================================================================

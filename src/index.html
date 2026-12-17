@@ -1,0 +1,291 @@
+<!doctype html>
+<!--
+==============================================================================
+模块名称: memex 壳启动器主界面
+版本: v1.0.6-20261216130812
+更新时间: 2026-12-16 13:08:12 UTC+8
+总区块数: 9
+File Name: index.html
+File Path: /本地界面与云端授权部署权威设计/memex-shell/src/index.html
+项目: memex
+基于: 27-1 壳启动器预览 v1.0.1 + 27-2 骨架 v1.0.0 + 27-3 口径
+==============================================================================
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>memex 壳启动器</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:60;}
+.modal.on{display:flex;}
+.mbox{width:440px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:16px;}
+.mbox h3{margin:0 0 8px;font-size:14px;}
+.mbox p{margin:4px 0;font-size:12.5px;color:var(--muted);}
+.mbox ul{font-size:12px;margin:8px 0;padding-left:18px;color:var(--text);}
+.btn.danger{border-color:#6b3a3a;color:#ffb3b3;}
+.note-line{font-size:11.5px;color:var(--muted);padding-top:4px;}
+.mbox textarea{width:100%;height:96px;background:#0c0e0f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px ui-monospace,Consolas,monospace;}
+</style>
+</head>
+<body>
+<div id="boot" class="boot">
+  <div class="boot-box">
+    <div class="boot-title">正在验证应用程序要求...</div>
+    <div id="bootList" class="boot-list"></div>
+    <div class="boot-actions">
+      <button class="btn" id="bootRetry" type="button">重新校验</button>
+      <button class="btn pri" id="bootEnter" type="button" disabled>进入主界面</button>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="nav">
+    <div class="it on" id="n-run" data-page="run"><span class="ic">▶</span>一键启动</div>
+    <div class="it" id="n-env" data-page="env"><span class="ic">⛨</span>隔离环境</div>
+    <div class="it" data-tip="高级选项（骨架占位）"><span class="ic">☰</span>高级选项</div>
+    <div class="it" data-tip="版本管理（骨架占位）"><span class="ic">↻</span>版本管理</div>
+    <div class="it" id="n-log"><span class="ic">▤</span>日志</div>
+    <div class="it" data-tip="设置（骨架占位）"><span class="ic">⚙</span>设置</div>
+  </div>
+  <div class="main">
+    <div class="top">
+      <span class="st">状态：<b id="stTxt">未运行</b> <span class="pill no" id="stPill">未运行</span></span>
+      <span class="pill" id="imgTxt">镜像未安装</span>
+      <div class="sp">
+        <button class="btn" id="btnDiag" type="button">生成诊断包</button>
+        <button class="btn" id="btnStop" type="button" disabled>▣ 终止进程</button>
+        <button class="btn pri" id="btnStart" type="button">▶ 一键启动</button>
+      </div>
+    </div>
+    <div class="body">
+      <div class="log" id="log"></div>
+      <div class="side" id="side">
+        <div class="card" id="mobileCard">
+          <div class="t">手机接续（memex chat） <span class="pill no" id="mobPill">未登录</span></div>
+          <div class="kv"><span>登录状态</span><b id="mobLoginState">未登录（测试模式可手动登录）</b></div>
+          <div class="kv"><span>账号</span><input id="mobAccount" style="width:150px;background:#1d2023;border:1px solid #2a2e31;color:#e6e8ea;border-radius:6px;padding:3px 6px" placeholder="输入账号（测试替身）"></div>
+          <div class="row-btns"><button class="btn pri" id="btnMobLogin" type="button">手动登录</button><button class="btn" id="btnMobLoginQr" type="button">显示登录二维码</button><button class="btn danger" id="btnMobLogout" type="button">退出登录</button></div>
+          <div class="kv"><span>当前会话绑定</span><b id="mobBinding">未建立（一登录一扫码一绑定，退出即解除）</b></div>
+          <div class="kv"><span>主机指纹</span><b id="mobHostFp">—</b></div>
+          <div class="kv"><span>TLS 证书指纹</span><b id="mobTlsFp">—</b></div>
+          <div class="kv"><span>LAN 端口</span><b id="mobLanPort">—</b></div>
+          <div class="kv"><span>配对码</span><b id="mobPairCode">—</b></div>
+          <div class="kv"><span>中继地址</span><input id="mobRelay" style="width:190px;background:#1d2023;border:1px solid #2a2e31;color:#e6e8ea;border-radius:6px;padding:3px 6px" placeholder="可留空（局域网/自建）"></div>
+          <div class="row-btns"><button class="btn" id="btnMobPair" type="button">生成本次会话绑定码</button><button class="btn" id="btnMobCopy" type="button">复制配对包</button><button class="btn danger" id="btnMobUnbind" type="button">解除本次会话绑定</button><button class="btn" id="btnMobSaveRelay" type="button">保存中继</button><button class="btn" id="btnMobLock" type="button">锁定手机访问</button></div>
+          <div class="kv"><span>锁定状态</span><b id="mobLock">否</b></div>
+          <div class="kv"><span>测试回复模式</span><b id="mobTestMode">关闭（真实云端未上线）</b></div>
+          <div class="row-btns"><button class="btn" id="btnMobTestMode" type="button">开启测试回复（仅测试）</button></div>
+          <div id="mobBindingNote" style="font-size:11.5px;color:#8b9196;margin-top:6px">仅当前登录会话内存态；退出登录/关闭宿主/超时/撤销即解除，不保存永久设备绑定或长期 token</div>
+          <div id="mobQrBox" style="max-width:280px;margin:8px auto 0"></div>
+          <pre id="mobQr" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:10.5px;color:#8b9196;max-height:120px;overflow:auto;margin:6px 0 0"></pre>
+        </div>
+        <div class="card">
+          <div class="t">环境状态 <span class="pill no" id="envPill">未运行</span> <span class="pill no" id="imgPill">未安装</span></div>
+          <div class="kv"><span>镜像版本</span><b id="imgVer">—</b></div>
+          <div class="kv"><span>镜像大小</span><b id="imgSize">—</b></div>
+          <div class="kv"><span>镜像校验</span><b id="imgChk">未校验</b></div>
+          <div class="kv"><span>存储位置</span><b id="imgPath">—</b></div>
+          <div class="kv"><span>最近校验</span><b id="chkAt">—</b></div>
+          <div class="bar"><i id="bar"></i></div>
+          <div class="kv"><span>安装进度</span><b id="instTxt">—</b></div>
+          <div class="row-btns">
+            <button class="btn pri" id="btnInstall" type="button">安装镜像</button>
+            <button class="btn" id="btnCheck" type="button" disabled>重新校验</button>
+            <button class="btn danger" id="btnReset" type="button">重置环境</button>
+          </div>
+          <div class="note-line" id="imgNote">读取镜像状态中...</div>
+        </div>
+        <div class="card">
+          <div class="t">网络白名单（默认拒绝） <span class="pill no" id="netPill">未配置</span></div>
+          <div class="kv"><span>默认策略</span><b>deny（全部拒绝）</b></div>
+          <div class="kv"><span>允许域名</span><b id="netAllowed">api.blueberrypie.co / pay.blueberrypie.co</b></div>
+          <div class="kv"><span>厂商域名（如 api.deepseek.com）</span><b class="bad">永不放行</b></div>
+          <div class="kv"><span>自检</span><b id="netChk">—</b></div>
+          <div class="row-btns">
+            <button class="btn pri" id="btnNetCheck" type="button">网络自检</button>
+            <button class="btn" id="btnEditWl" type="button">修改白名单</button>
+            <button class="btn" id="btnAudit" type="button">查看审计</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="t">文件边界 <span class="pill no" id="fpPill">未配置</span></div>
+          <div class="kv"><span>项目目录</span><b id="fpPath">—</b></div>
+          <div class="kv"><span>挂载模式</span><b id="fpMode">只读（默认）</b></div>
+          <div class="kv"><span>允许写入</span><span class="sw-wrap"><span id="wTxt">关</span><span class="sw" id="wSw"></span></span></div>
+          <div class="kv"><span>审计</span><b id="auditTxt">无写入授权</b></div>
+          <div class="kv"><span>挂载执行</span><b class="bad" id="fpMount">待 QEMU 接入</b></div>
+          <div class="row-btns">
+            <button class="btn pri" id="btnEditPath" type="button">修改项目目录</button>
+            <button class="btn" id="btnCheckPath" type="button">校验路径</button>
+            <button class="btn" id="btnWrite" type="button">允许写入</button>
+            <button class="btn" id="btnFpAudit" type="button">查看审计</button>
+          </div>
+          <div class="note-line" id="fpNote">读取文件边界状态中...</div>
+        </div>
+        <div class="card">
+          <div class="t">凭据隔离 <span class="pill no" id="credPill">未登录</span></div>
+          <div class="kv"><span>登录状态</span><b id="credLogin">未登录（本地骨架）</b></div>
+          <div class="kv"><span>refresh token</span><b id="credRefresh">未保存</b></div>
+          <div class="kv"><span>access（二级子API）</span><b id="credAccess">无（仅内存 · 1 小时）</b></div>
+          <div class="kv"><span>access 剩余</span><b id="credRemain">—</b></div>
+          <div class="kv"><span>凭据来源</span><b>本地骨架（未接真实云端）</b></div>
+          <div class="kv"><span>二级子API 状态</span><b id="subApiState">未登录 / 待云端接入</b></div>
+          <div class="kv"><span>VM 内厂商 Key</span><b class="ok">无 ✔</b></div>
+          <div class="row-btns">
+            <button class="btn pri" id="btnSaveRefresh" type="button">模拟保存 refresh</button>
+            <button class="btn pri" id="btnIssueAccess" type="button" disabled>签发 access</button>
+            <button class="btn danger" id="btnLogout" type="button">退出登录</button>
+            <button class="btn" id="btnCredAudit" type="button">查看审计</button>
+          </div>
+          <div class="note-line" id="credNote">本地凭据隔离骨架：refresh 仅宿主系统凭据库（不显示）；access 仅内存 1 小时；真实云端登录与二级子API 网关待接入。</div>
+        </div>
+        <div class="card">
+          <div class="t">guest 身份 <span class="pill no" id="guestPill">未配置</span></div>
+          <div class="kv"><span>用户名</span><b id="gUser">—</b></div>
+          <div class="kv"><span>主机名</span><b id="gHost">—</b></div>
+          <div class="kv"><span>宿主家目录</span><b class="bad">不可见</b></div>
+          <div class="kv"><span>最近更新</span><b id="gWhen">—</b></div>
+          <div class="row-btns">
+            <button class="btn pri" id="btnGuest" type="button">创建 / 更新 guest 身份</button>
+            <button class="btn" id="btnGuestReset" type="button">重置 guest 配置</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="foot" id="foot">就绪</div>
+  </div>
+</div>
+
+<div class="modal" id="resetModal">
+  <div class="mbox">
+    <h3>确认重置环境</h3>
+    <p>将删除以下内容，且不可恢复：</p>
+    <ul>
+      <li>installed.json、previous.json 与当前已安装镜像文件</li>
+      <li>全部 .part 临时下载文件</li>
+      <li>占位工作区 memex-shell\workspace\（若存在）</li>
+      <li>guest 身份配置 guest-identity.json（白名单与审计保留）</li>
+      <li>若已授权写入则自动撤销写授权（项目目录配置与审计保留；不删除宿主项目文件）</li>
+      <li>系统凭据库 refresh 与内存 access（退出登录同步清除）</li>
+    </ul>
+    <p>不会触碰宿主项目目录、家目录、密钥与浏览器资料。</p>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="mCancel" type="button">取消</button>
+      <button class="btn danger" id="mOk" type="button">确认重置</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="wlModal">
+  <div class="mbox">
+    <h3>修改白名单（defaultPolicy 固定 deny）</h3>
+    <p>每行一个允许域名；厂商域名永不放行，加入将被拒绝。</p>
+    <textarea id="wlText"></textarea>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="wlCancel" type="button">取消</button>
+      <button class="btn pri" id="wlOk" type="button">确认修改</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="auditModal">
+  <div class="mbox">
+    <h3>审计日志（最近 50 条）</h3>
+    <div class="note-line" id="auditLogBox" style="white-space:pre-wrap;max-height:320px;overflow:auto;font-family:ui-monospace,Consolas,monospace;"></div>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="auditClose" type="button">关闭</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="guestResetModal">
+  <div class="mbox">
+    <h3>确认重置 guest 配置</h3>
+    <p>将删除 guest-identity.json，不影响镜像、白名单、审计日志与宿主项目目录。</p>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="grCancel" type="button">取消</button>
+      <button class="btn danger" id="grOk" type="button">确认重置</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="pathModal">
+  <div class="mbox">
+    <h3>修改项目目录</h3>
+    <p>须为已存在绝对目录；禁止磁盘根、家目录本身、AppData、.ssh、密钥与浏览器资料目录及其子路径。</p>
+    <input id="pathInput" style="width:100%;background:#0c0e0f;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:12px ui-monospace,Consolas,monospace;" />
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="pCancel" type="button">取消</button>
+      <button class="btn pri" id="pOk" type="button">确认修改</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="writeModal">
+  <div class="mbox">
+    <h3>确认授予项目目录写入权</h3>
+    <p id="wModalText"></p>
+    <p>将写入审计日志；VM 实际写拦截待 QEMU 接入。</p>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="wCancel" type="button">取消</button>
+      <button class="btn pri" id="wOk" type="button">确认授予</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="logoutModal">
+  <div class="mbox">
+    <h3>确认退出登录</h3>
+    <p>将清除系统凭据库中的 refresh 与内存中的 access，并写入审计日志（不含令牌内容）。</p>
+    <div class="row-btns" style="justify-content:flex-end;">
+      <button class="btn" id="lCancel" type="button">取消</button>
+      <button class="btn danger" id="lOk" type="button">确认退出</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="main.js"></script>
+</body>
+</html>
+<!--
+==============================================================================
+模块名称: memex 壳启动器主界面
+版本: v1.0.6-20261216130812
+更新时间: 2026-12-16 13:08:12 UTC+8
+总区块数: 9
+File Name: index.html
+File Path: /本地界面与云端授权部署权威设计/memex-shell/src/index.html
+项目: memex
+基于: 27-1 壳启动器预览 v1.0.1 + 27-2 骨架 v1.0.0 + 27-3 口径
+------------------------------------------------------------------------------
+区块清单:
+1. 启动校验遮罩
+2. 左侧导航
+3. 顶栏状态与操作按钮
+4. 日志区与环境状态卡
+5. 隔离环境其余四卡
+6. 重置确认弹层
+7. 修改白名单/审计/重置 guest 弹层
+8. 修改项目目录/写授权确认弹层
+9. 退出登录确认弹层
+------------------------------------------------------------------------------
+变更日志:
+v1.0.5-20261216044852 (2026-12-16 04:48:52)
+- 凭据隔离卡改为真实字段与按钮：credPill/credLogin/credRefresh/credAccess/credRemain/subApiState/btnSaveRefresh/btnIssueAccess/btnLogout/btnCredAudit/credNote
+- 新增 logoutModal（lCancel/lOk）；重置弹层文案加清除系统凭据库 refresh 与内存 access
+#
+v1.0.4-20261216033756 (2026-12-16 03:37:56)
+- 文件边界卡按钮组新增 btnWrite（允许写入/撤销写入）
+#
+v1.0.3-20261216032128 (2026-12-16 03:21:28)
+- 文件边界卡补 fpPill/fpPath/fpMode/fpMount/fpNote 与 btnEditPath/btnCheckPath/btnFpAudit
+- 新增 pathModal、writeModal；重置弹层文案加自动撤销写授权/保留配置与审计/不删宿主项目文件
+# 
+v1.0.2-20261216013159 (2026-12-16 01:31:59)
+- 白名单卡加 netPill/默认策略/允许域名/网络自检/修改白名单/查看审计按钮
+- guest 卡加 guestPill/gUser/gHost/gWhen/创建更新/重置按钮；新增修改白名单、审计、重置 guest 三个弹层
+- 重置确认弹层文案补 guest 同批重置、白名单与审计保留
+#
+v1.0.1-20261216002412 (2026-12-16 00:24:12)
+- 环境状态卡新增镜像大小/存储位置/说明行与镜像状态 pill；新增重置确认弹层
+v1.0.0-20261215135922 (2026-12-15 13:59:22)
+- 初始版本：按 27-1 预览移植并加入启动校验遮罩
+==============================================================================
+-->
